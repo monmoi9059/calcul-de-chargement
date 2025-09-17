@@ -11,14 +11,13 @@
         body {
             font-family: 'Inter', sans-serif;
             color: #fed7aa; /* orange-200 */
-            /* Dark theme background */
             background: #111827; /* A dark gray from Tailwind's palette */
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            box-sizing: border-box;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            margin: 0;
+            overflow: hidden;
         }
         /* Override Tailwind's default font if needed for specific elements, though 'Inter' is set in body */
         .text-label { font-family: 'Inter', sans-serif; }
@@ -108,11 +107,18 @@
         .text-gray-800 {
             color: #fed7aa !important;
         }
+        .visual-container {
+            height: auto !important;
+            flex-grow: 1 !important;
+            max-width: 100% !important;
+        }
     </style>
 </head>
 <body class="p-2 sm:p-4 text-gray-800">
 
-<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+<main class="grid lg:grid-cols-2 gap-4 w-full h-full max-w-screen-2xl mx-auto">
+    <div class="flex flex-col gap-4">
+        <div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full box-border">
     <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="total" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Total à charger:</label>
@@ -153,7 +159,7 @@
     <p id="resultat" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
 
-<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+        <div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full box-border">
     <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="capRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Capacité réservoir:</label>
@@ -172,8 +178,9 @@
     </button>
     <p id="resultReservoir" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
+    </div>
 
-<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full box-border flex flex-col">
     <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
     
     <div class="input-group flex items-center mb-4">
@@ -209,6 +216,7 @@
         </svg>
     </div>
 </div>
+</main>
 
 <script>
     // Variables d'état de l'application

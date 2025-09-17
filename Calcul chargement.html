@@ -11,9 +11,8 @@
         body {
             font-family: 'Inter', sans-serif;
             color: #E5E7EB; /* Light gray text for better readability on dark background */
-            /* Refinery/Ship background theme */
-            background: #111827 url('https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aW5kdXN0cmlhbCUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D') no-repeat center center fixed;
-            background-size: cover;
+            /* Dark theme background */
+            background: #111827; /* A dark gray from Tailwind's palette */
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -25,13 +24,13 @@
         .text-label { font-family: 'Inter', sans-serif; }
 
         /* SVG specific styles (remain custom as Tailwind doesn't style SVG paths/shapes directly) */
-        /* Adjusted colors to fit the industrial theme better */
-        .tank-body, .boat-hull { fill: #cbd5e1; stroke: #64748b; stroke-width: 2px; } /* Lighter, more metallic grey for elements */
-        .liquid-fill { fill: #16a34a; transition: all 0.1s linear; } /* Darker, more industrial green for liquid */
-        .pipe { fill: #64748b; } /* Grey for pipes */
-        .text-label { font-size: 11px; fill: #334155; } /* Smaller, darker text for labels */
-        .pipe-flow { fill: #16a34a; animation: flowAnimation 1s infinite linear; } /* Green flow */
-        .stop-marker { fill: none; stroke: #f97316; stroke-width: 2px; stroke-dasharray: 4; } /* Orange dashed line */
+        /* Adjusted colors to fit the dark theme */
+        .tank-body, .boat-hull { fill: #4B5563; stroke: #9CA3AF; stroke-width: 2px; } /* Darker grey for elements */
+        .liquid-fill { fill: #F97316; transition: all 0.1s linear; } /* Orange liquid */
+        .pipe { fill: #6B7280; } /* Medium grey for pipes */
+        .text-label { font-size: 11px; fill: #E5E7EB; } /* Light text for labels */
+        .pipe-flow { fill: #F97316; animation: flowAnimation 1s infinite linear; } /* Orange flow */
+        .stop-marker { fill: none; stroke: #FBBF24; stroke-width: 2px; stroke-dasharray: 4; } /* Yellow dashed line for contrast */
         
         /* Animation for fluid flow */
         @keyframes flowAnimation {
@@ -58,12 +57,60 @@
             }
             .text-label { font-size: 10px; } /* Even smaller font for labels on very small screens */
         }
+        input[type="number"], input[type="date"], input[type="time"], input[type="range"] {
+            background-color: #374151; /* gray-700 */
+            color: #E5E7EB; /* gray-200 */
+            border-color: #4B5563; /* gray-600 */
+        }
+        input[type="number"]:focus, input[type="date"]:focus, input[type="time"]:focus, input[type="range"]:focus {
+            --tw-ring-color: #F97316 !important; /* orange-500 */
+        }
+        .btn-primary {
+            background-image: linear-gradient(to right, var(--tw-gradient-stops));
+            --tw-gradient-from: #EA580C; /* orange-600 */
+            --tw-gradient-to: #9A3412; /* orange-800 */
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .btn-primary:hover {
+            --tw-gradient-from: #C2410C; /* orange-700 */
+            --tw-gradient-to: #7C2D12; /* orange-900 */
+        }
+        .btn-secondary {
+            background-image: linear-gradient(to right, var(--tw-gradient-stops));
+            --tw-gradient-from: #4B5563; /* gray-600 */
+            --tw-gradient-to: #1F2937; /* gray-800 */
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .btn-secondary:hover {
+            --tw-gradient-from: #374151; /* gray-700 */
+            --tw-gradient-to: #111827; /* gray-900 */
+        }
+        .alert-error {
+            background-color: rgba(127, 29, 29, 0.5) !important;
+            border-color: #991B1B !important;
+            color: #FEE2E2 !important;
+        }
+        .alert-success {
+            background-color: rgba(5, 150, 105, 0.5) !important;
+            border-color: #065F46 !important;
+            color: #D1FAE5 !important;
+        }
+        .alert-warning {
+            background-color: rgba(180, 83, 9, 0.5) !important;
+            border-color: #92400E !important;
+            color: #FEF3C7 !important;
+        }
+        .alert-info {
+            background-color: rgba(30, 64, 175, 0.5) !important;
+            border-color: #1E40AF !important;
+            color: #DBEAFE !important;
+        }
     </style>
 </head>
 <body class="p-2 sm:p-4 text-gray-800">
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
+<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+    <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="total" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Total à charger:</label>
         <input type="number" id="total" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
@@ -93,18 +140,18 @@
         <input type="time" id="startTime" class="flex-none w-[130px] sm:w-[150px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
     </div>
     <div class="flex flex-col sm:flex-row gap-2 mt-4">
-        <button onclick="handleCalculateShip()" class="px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+        <button onclick="handleCalculateShip()" class="btn-primary px-4 py-2 text-white font-bold rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
             Calculer fin
         </button>
-        <button onclick="resetCalculations()" class="px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-800 text-white font-bold rounded-lg shadow-md hover:from-gray-700 hover:to-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+        <button onclick="resetCalculations()" class="btn-secondary px-4 py-2 text-white font-bold rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
             Réinitialiser
         </button>
     </div>
     <p id="resultat" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
+<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+    <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="capRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Capacité réservoir:</label>
         <input type="number" id="capRes" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
@@ -117,14 +164,14 @@
         <label for="debitEntrant" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Débit entrant (alimentation):</label>
         <input type="number" id="debitEntrant" placeholder="m³/h" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
     </div>
-    <button onclick="handleCalculateReservoir()" class="mt-4 px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+    <button onclick="handleCalculateReservoir()" class="btn-primary mt-4 px-4 py-2 text-white font-bold rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
         Vérifier alimentation
     </button>
     <p id="resultReservoir" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
+<div class="section bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+    <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 border-b-2 border-orange-500 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
     
     <div class="input-group flex items-center mb-4">
         <label for="animationSpeed" class="flex-1 mr-2 font-medium text-sm sm:text-base">Vitesse d'animation:</label>

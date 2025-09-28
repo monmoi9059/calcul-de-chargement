@@ -13,12 +13,15 @@
             /* Refinery/Ship background theme */
             background: #34495e url('https://placehold.co/1920x1080/4f5b66/ffffff?text=Refinery+Port') no-repeat center center fixed;
             background-size: cover;
-            min-height: 100vh;
+            height: 100vh; /* Fallback for older browsers */
+            height: 100svh; /* More accurate for mobile browsers */
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 10px;
             box-sizing: border-box;
+            overflow-y: auto; /* Enable scrolling for content that overflows */
+            margin: 0; /* Remove default browser margins */
         }
         /* Override Tailwind's default font if needed for specific elements, though 'Inter' is set in body */
         .text-label { font-family: 'Inter', sans-serif; }

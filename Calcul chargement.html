@@ -13,16 +13,26 @@
             /* Refinery/Ship background theme */
             background: #34495e url('https://placehold.co/1920x1080/4f5b66/ffffff?text=Refinery+Port') no-repeat center center fixed;
             background-size: cover;
-            height: 100vh; /* Fallback for older browsers */
-            height: 100svh; /* More accurate for mobile browsers */
+            margin: 0;
+            height: 100vh; /* Fallback */
+            height: 100svh; /* Use small viewport height for better mobile fit */
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 10px;
             box-sizing: border-box;
-            overflow-y: auto; /* Enable scrolling for content that overflows */
-            margin: 0; /* Remove default browser margins */
+            gap: 10px; /* Replaces margins between sections */
+            overflow: hidden; /* Prevents the main page from scrolling */
         }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            flex: 1; /* Allows sections to grow and shrink to fill space */
+            overflow-y: auto; /* Enables internal scrolling if content overflows */
+            min-height: 0; /* Crucial for allowing flex items to shrink properly */
+        }
+
         /* Override Tailwind's default font if needed for specific elements, though 'Inter' is set in body */
         .text-label { font-family: 'Inter', sans-serif; }
 
@@ -64,7 +74,7 @@
 </head>
 <body class="p-2 sm:p-4 text-gray-800">
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
     <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="total" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Total à charger:</label>
@@ -105,7 +115,7 @@
     <p id="resultat" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
     <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
     <div class="input-group flex flex-wrap items-center mb-3">
         <label for="capRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Capacité réservoir:</label>
@@ -125,7 +135,7 @@
     <p id="resultReservoir" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
 </div>
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 mb-4 w-full max-w-2xl box-border">
+<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
     <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
     
     <div class="input-group flex items-center mb-4">

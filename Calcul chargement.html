@@ -28,9 +28,13 @@
         .section {
             display: flex;
             flex-direction: column;
-            flex: 1; /* Allows sections to grow and shrink to fill space */
+            /* flex: 1; Removed to allow content-based height */
             overflow-y: auto; /* Enables internal scrolling if content overflows */
             min-height: 0; /* Crucial for allowing flex items to shrink properly */
+        }
+
+        .hidden {
+            display: none;
         }
 
         /* Override Tailwind's default font if needed for specific elements, though 'Inter' is set in body */
@@ -44,7 +48,7 @@
         .text-label { font-size: 11px; fill: #334155; } /* Smaller, darker text for labels */
         .pipe-flow { fill: #16a34a; animation: flowAnimation 1s infinite linear; } /* Green flow */
         .stop-marker { fill: none; stroke: #f97316; stroke-width: 2px; stroke-dasharray: 4; } /* Orange dashed line */
-        
+
         /* Animation for fluid flow */
         @keyframes flowAnimation {
             0% { transform: translateX(0); opacity: 1; }
@@ -74,105 +78,134 @@
 </head>
 <body class="p-2 sm:p-4 text-gray-800">
 
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="total" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Total à charger:</label>
-        <input type="number" id="total" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="deja" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Déjà à bord:</label>
-        <input type="number" id="deja" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="debit" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Débit de chargement:</label>
-        <input type="number" id="debit" placeholder="m³/h" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="quantiteADeplacer" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Quantité à déplacer (avant la fin du chargement):</label>
-        <input type="number" id="quantiteADeplacer" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="extra" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Temps d'attente / niaisage (min):</label>
-        <input type="number" id="extra" placeholder="minutes" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="startDate" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Date de début (optionnel):</label>
-        <input type="date" id="startDate" class="flex-none w-[130px] sm:w-[150px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="startTime" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Heure de début (optionnel):</label>
-        <input type="time" id="startTime" class="flex-none w-[130px] sm:w-[150px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="flex flex-col sm:flex-row gap-2 mt-4">
-        <button onclick="handleCalculateShip()" class="px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
-            Calculer fin
-        </button>
-        <button onclick="resetCalculations()" class="px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-800 text-white font-bold rounded-lg shadow-md hover:from-gray-700 hover:to-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
-            Réinitialiser
-        </button>
-    </div>
-    <p id="resultat" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
-</div>
-
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="capRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Capacité réservoir:</label>
-        <input type="number" id="capRes" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="quantRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Quantité actuelle:</label>
-        <input type="number" id="quantRes" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <div class="input-group flex flex-wrap items-center mb-3">
-        <label for="debitEntrant" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Débit entrant (alimentation):</label>
-        <input type="number" id="debitEntrant" placeholder="m³/h" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
-    </div>
-    <button onclick="handleCalculateReservoir()" class="mt-4 px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
-        Vérifier alimentation
-    </button>
-    <p id="resultReservoir" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
-</div>
-
-<div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-2xl box-border">
-    <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
-    
-    <div class="input-group flex items-center mb-4">
-        <label for="animationSpeed" class="flex-1 mr-2 font-medium text-sm sm:text-base">Vitesse d'animation:</label>
-        <input type="range" id="animationSpeed" min="0.01" max="1" step="0.01" value="0.05" class="flex-1 w-full max-w-[200px] sm:max-w-[300px] h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
-        <span id="speedValue" class="ml-3 text-sm sm:text-base font-medium text-gray-700 w-[40px] text-right">0.05x</span>
+<div class="w-full max-w-2xl mx-auto bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 box-border flex flex-col h-full">
+    <!-- Tab navigation -->
+    <div class="flex-shrink-0 border-b border-gray-300">
+        <button id="calculsTab" onclick="showTab('calculs')" class="py-2 px-4 text-sm sm:text-base font-medium text-blue-700 border-b-2 border-blue-700 focus:outline-none">Calculs</button>
+        <button id="visualisationTab" onclick="showTab('visualisation')" class="py-2 px-4 text-sm sm:text-base font-medium text-gray-500 hover:text-gray-700 focus:outline-none">Visualisation</button>
     </div>
 
-    <div class="visual-container w-full max-w-lg mx-auto h-[280px] sm:h-[300px] bg-gray-200 rounded-lg shadow-inner flex items-end justify-center p-3 sm:p-4 box-border relative overflow-hidden">
-        <svg id="visualGraphique" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
-            <rect x="400" y="70" width="80" height="180" rx="5" ry="5" class="tank-body"></rect>
-            <rect x="390" y="65" width="100" height="10" rx="2" ry="2" class="tank-body"></rect> <rect x="435" y="55" width="10" height="10" rx="2" ry="2" class="pipe"></rect> <line x1="400" y1="130" x2="480" y2="130" stroke="#64748b" stroke-width="1"></line> <line x1="400" y1="190" x2="480" y2="190" stroke="#64748b" stroke-width="1"></line> <rect id="tankLiquid" x="400" y="250" width="80" height="0" rx="5" ry="5" class="liquid-fill"></rect>
-            <text x="440" y="45" text-anchor="middle" class="text-label">Réservoir</text>
-            <text id="tankVolume" x="440" y="270" text-anchor="middle" class="text-label">0 m³</text>
+    <!-- Tab content -->
+    <div id="calculsContent" class="tab-content flex-grow flex flex-col gap-4 overflow-y-auto pt-4">
+        <div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full box-border">
+            <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">⚓ Calcul du chargement navire</h2>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="total" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Total à charger:</label>
+                <input type="number" id="total" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="deja" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Déjà à bord:</label>
+                <input type="number" id="deja" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="debit" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Débit de chargement:</label>
+                <input type="number" id="debit" placeholder="m³/h" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="quantiteADeplacer" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Quantité à déplacer (avant la fin du chargement):</label>
+                <input type="number" id="quantiteADeplacer" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="extra" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Temps d'attente / niaisage (min):</label>
+                <input type="number" id="extra" placeholder="minutes" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="startDate" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Date de début (optionnel):</label>
+                <input type="date" id="startDate" class="flex-none w-[130px] sm:w-[150px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="startTime" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Heure de début (optionnel):</label>
+                <input type="time" id="startTime" class="flex-none w-[130px] sm:w-[150px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 mt-4">
+                <button onclick="handleCalculateShip()" class="px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+                    Calculer fin
+                </button>
+                <button onclick="resetCalculations()" class="px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-800 text-white font-bold rounded-lg shadow-md hover:from-gray-700 hover:to-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+                    Réinitialiser
+                </button>
+            </div>
+            <p id="resultat" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
+        </div>
+        <div class="section bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full box-border">
+            <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">🛢️ Réservoir utilisé</h2>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="capRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Capacité réservoir:</label>
+                <input type="number" id="capRes" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="quantRes" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Quantité actuelle:</label>
+                <input type="number" id="quantRes" placeholder="m³" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <div class="input-group flex flex-wrap items-center mb-3">
+                <label for="debitEntrant" class="flex-1 min-w-[150px] mr-2 font-medium text-sm sm:text-base">Débit entrant (alimentation):</label>
+                <input type="number" id="debitEntrant" placeholder="m³/h" class="flex-none w-[100px] sm:w-[120px] p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm">
+            </div>
+            <button onclick="handleCalculateReservoir()" class="mt-4 px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-900 text-white font-bold rounded-lg shadow-md hover:from-blue-800 hover:to-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 transition transform hover:-translate-y-0.5 text-sm sm:text-base w-full sm:w-auto">
+                Vérifier alimentation
+            </button>
+            <p id="resultReservoir" class="mt-4 p-3 rounded-lg text-sm sm:text-base leading-tight"></p>
+        </div>
+    </div>
 
-            <rect x="350" y="145" width="50" height="10" class="pipe"></rect>
-            <rect x="300" y="145" width="50" height="10" class="pipe"></rect>
-            <rect x="290" y="145" width="10" height="50" class="pipe"></rect>
-            <rect x="200" y="185" width="90" height="10" class="pipe"></rect>
-            <rect x="200" y="185" width="10" height="40" class="pipe"></rect>
-            <rect x="150" y="215" width="50" height="10" class="pipe"></rect>
-            
-            <rect x="360" y="147" width="10" height="6" class="pipe-flow"></rect>
-            <rect x="310" y="147" width="10" height="6" class="pipe-flow" style="animation-delay: 0.5s;"></rect>
-
-            <path d="M 40 225 L 60 195 H 170 L 190 225 L 175 250 L 55 250 Z" class="boat-hull"></path> <rect x="65" y="185" width="100" height="10" rx="2" ry="2" class="tank-body"></rect> <rect x="150" y="165" width="15" height="20" rx="2" ry="2" class="tank-body"></rect> <rect id="boatLiquid" x="65" y="250" width="100" height="0" class="liquid-fill"></rect>
-            <text x="110" y="170" text-anchor="middle" class="text-label">Navire</text>
-            <text id="boatVolume" x="110" y="270" text-anchor="middle" class="text-label">0 m³</text>
-            <text id="targetVolume" x="110" y="180" text-anchor="middle" fill="#ef4444" font-weight="bold" class="text-label">Cible: 0 m³</text>
-            
-            <rect id="stopMarker" x="63" y="250" width="104" height="2" class="stop-marker" style="display:none;"></rect>
-            <text id="stopMarkerText" x="110" y="240" text-anchor="middle" fill="#f59e0b" font-weight="bold" font-size="10px" style="display:none;"></text>
-        </svg>
+    <div id="visualisationContent" class="tab-content hidden flex-grow flex flex-col pt-4">
+        <div class="section flex-1 bg-white bg-opacity-90 rounded-xl shadow-lg p-4 sm:p-6 w-full box-border">
+            <h2 class="text-xl sm:text-2xl font-semibold text-blue-800 border-b-2 border-blue-600 pb-2 mb-4">📊 Visualisation du chargement et du réservoir</h2>
+            <div class="input-group flex items-center mb-4">
+                <label for="animationSpeed" class="flex-1 mr-2 font-medium text-sm sm:text-base">Vitesse d'animation:</label>
+                <input type="range" id="animationSpeed" min="0.01" max="1" step="0.01" value="0.05" class="flex-1 w-full max-w-[200px] sm:max-w-[300px] h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <span id="speedValue" class="ml-3 text-sm sm:text-base font-medium text-gray-700 w-[40px] text-right">0.05x</span>
+            </div>
+            <div class="visual-container w-full max-w-lg mx-auto h-[280px] sm:h-[300px] bg-gray-200 rounded-lg shadow-inner flex items-end justify-center p-3 sm:p-4 box-border relative overflow-hidden">
+                <svg id="visualGraphique" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+                    <rect x="400" y="70" width="80" height="180" rx="5" ry="5" class="tank-body"></rect>
+                    <rect x="390" y="65" width="100" height="10" rx="2" ry="2" class="tank-body"></rect> <rect x="435" y="55" width="10" height="10" rx="2" ry="2" class="pipe"></rect> <line x1="400" y1="130" x2="480" y2="130" stroke="#64748b" stroke-width="1"></line> <line x1="400" y1="190" x2="480" y2="190" stroke="#64748b" stroke-width="1"></line> <rect id="tankLiquid" x="400" y="250" width="80" height="0" rx="5" ry="5" class="liquid-fill"></rect>
+                    <text x="440" y="45" text-anchor="middle" class="text-label">Réservoir</text>
+                    <text id="tankVolume" x="440" y="270" text-anchor="middle" class="text-label">0 m³</text>
+                    <rect x="350" y="145" width="50" height="10" class="pipe"></rect>
+                    <rect x="300" y="145" width="50" height="10" class="pipe"></rect>
+                    <rect x="290" y="145" width="10" height="50" class="pipe"></rect>
+                    <rect x="200" y="185" width="90" height="10" class="pipe"></rect>
+                    <rect x="200" y="185" width="10" height="40" class="pipe"></rect>
+                    <rect x="150" y="215" width="50" height="10" class="pipe"></rect>
+                    <rect x="360" y="147" width="10" height="6" class="pipe-flow"></rect>
+                    <rect x="310" y="147" width="10" height="6" class="pipe-flow" style="animation-delay: 0.5s;"></rect>
+                    <path d="M 40 225 L 60 195 H 170 L 190 225 L 175 250 L 55 250 Z" class="boat-hull"></path> <rect x="65" y="185" width="100" height="10" rx="2" ry="2" class="tank-body"></rect> <rect x="150" y="165" width="15" height="20" rx="2" ry="2" class="tank-body"></rect> <rect id="boatLiquid" x="65" y="250" width="100" height="0" class="liquid-fill"></rect>
+                    <text x="110" y="170" text-anchor="middle" class="text-label">Navire</text>
+                    <text id="boatVolume" x="110" y="270" text-anchor="middle" class="text-label">0 m³</text>
+                    <text id="targetVolume" x="110" y="180" text-anchor="middle" fill="#ef4444" font-weight="bold" class="text-label">Cible: 0 m³</text>
+                    <rect id="stopMarker" x="63" y="250" width="104" height="2" class="stop-marker" style="display:none;"></rect>
+                    <text id="stopMarkerText" x="110" y="240" text-anchor="middle" fill="#f59e0b" font-weight="bold" font-size="10px" style="display:none;"></text>
+                </svg>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
+    function showTab(tabName) {
+        const calculsContent = document.getElementById('calculsContent');
+        const visualisationContent = document.getElementById('visualisationContent');
+        const calculsTab = document.getElementById('calculsTab');
+        const visualisationTab = document.getElementById('visualisationTab');
+
+        if (tabName === 'calculs') {
+            calculsContent.classList.remove('hidden');
+            visualisationContent.classList.add('hidden');
+            calculsTab.classList.add('text-blue-700', 'border-blue-700');
+            calculsTab.classList.remove('text-gray-500', 'hover:text-gray-700');
+            visualisationTab.classList.add('text-gray-500', 'hover:text-gray-700');
+            visualisationTab.classList.remove('text-blue-700', 'border-blue-700');
+        } else {
+            calculsContent.classList.add('hidden');
+            visualisationContent.classList.remove('hidden');
+            calculsTab.classList.remove('text-blue-700', 'border-blue-700');
+            calculsTab.classList.add('text-gray-500', 'hover:text-gray-700');
+            visualisationTab.classList.remove('text-gray-500', 'hover:text-gray-700');
+            visualisationTab.classList.add('text-blue-700', 'border-blue-700');
+        }
+    }
+
     // Variables d'état de l'application
     const appState = {
         // État du chargement navire
@@ -256,7 +289,7 @@
 
         // Attach event listeners to trigger recalculation on input changes
         setupEventListeners();
-        
+
         // Initial state display
         updateVisuals(0, 0, 1, 1, 0);
     });
@@ -268,7 +301,7 @@
         appState.dom.shipInputs.forEach(input => {
             input.addEventListener('input', handleCalculateShip);
         });
-        
+
         appState.dom.reservoirInputs.forEach(input => {
             input.addEventListener('input', handleCalculateReservoir);
         });
@@ -289,7 +322,7 @@
     function handleCalculateShip() {
         // Clear previous results
         appState.dom.resultat.innerHTML = "";
-        
+
         const total = getInputValue("total");
         const deja = getInputValue("deja");
         const debit = getInputValue("debit");
@@ -318,14 +351,14 @@
             handleCalculateReservoir();
             return;
         }
-        
+
         // Update appState for ship loading
         appState.shipLoading.total = total;
         appState.shipLoading.deja = deja;
         appState.shipLoading.debit = debit;
         appState.shipLoading.extraMinutes = extra;
         appState.shipLoading.remaining = total - deja;
-        
+
         const startDateInput = document.getElementById("startDate").value;
         const startTimeInput = document.getElementById("startTime").value;
         const now = new Date();
@@ -360,7 +393,7 @@
                 const volumeForStop = appState.shipLoading.stopQuantityAbs - deja;
                 const stopHours = volumeForStop / debit;
                 appState.shipLoading.stopTime = new Date(startTime.getTime() + stopHours * MS_PER_HOUR);
-                
+
                 resultMessage += `<br><br>
                     ⚠️ <b class="text-orange-600">Arrêt pour déplacement de ligne:</b><br>
                     📊 Quantité à déplacer: **${quantiteADeplacer.toFixed(2)} m³**<br>
@@ -373,7 +406,7 @@
 
         resultMessage += `</p>`;
         appState.dom.resultat.innerHTML = resultMessage;
-        
+
         // Trigger reservoir calculation to update visuals
         handleCalculateReservoir();
     }
@@ -385,11 +418,11 @@
     function handleCalculateReservoir() {
         // Clear previous results
         appState.dom.resultReservoir.innerHTML = "";
-        
+
         const capacity = getInputValue("capRes");
         const currentVolume = getInputValue("quantRes");
         const inflowRate = getInputValue("debitEntrant");
-        
+
         // Validate essential reservoir inputs
         if (capacity <= 0) {
             appState.dom.resultReservoir.innerHTML = `<p class="alert-error bg-red-100 border border-red-400 text-red-700 p-3 mt-4 rounded-lg">⚠️ La **Capacité réservoir** doit être une valeur positive.</p>`;
@@ -408,14 +441,14 @@
         appState.reservoir.capacity = capacity;
         appState.reservoir.currentVolume = currentVolume;
         appState.reservoir.inflowRate = inflowRate;
-        
+
         const isShipLoadingActive = (appState.shipLoading.remaining !== null && appState.shipLoading.debit > 0 && appState.shipLoading.remaining > 0);
         const outflowRate = isShipLoadingActive ? appState.shipLoading.debit : 0;
         appState.reservoir.netFlow = inflowRate - outflowRate;
 
         let message = "";
         let animationDurationHours = 0;
-        
+
         // Check if reservoir will fill or empty
         appState.reservoir.willEmpty = false;
         appState.reservoir.willFill = false;
@@ -442,13 +475,13 @@
         if (isShipLoadingActive) {
             const shipLoadingDuration = appState.shipLoading.durationHours;
             animationDurationHours = shipLoadingDuration;
-            
+
             if (appState.reservoir.netFlow < 0) {
                 const timeToEmptyDuringShipLoading = currentVolume / Math.abs(appState.reservoir.netFlow);
                 if (timeToEmptyDuringShipLoading < shipLoadingDuration) {
                     const emptyTime = new Date(appState.shipLoading.startTime.getTime() + timeToEmptyDuringShipLoading * MS_PER_HOUR);
                     const suggestedRate = (inflowRate + currentVolume / shipLoadingDuration);
-                    
+
                     message = `<p class="alert-error bg-red-100 border border-red-400 text-red-700 p-3 mt-4 rounded-lg">
                         ⚠️ Le réservoir sera vide avant la fin du chargement du navire !<br>
                         🕒 Vide estimé: **${emptyTime.toLocaleString('fr-CA')}**<br>
@@ -484,9 +517,9 @@
                 </p>`;
             }
         }
-        
+
         appState.dom.resultReservoir.innerHTML = message;
-        
+
         // Start animation if there is flow or an operation to visualize
         const hasFlow = (appState.reservoir.netFlow !== 0 || isShipLoadingActive);
         if (hasFlow && animationDurationHours > 0) {
@@ -506,16 +539,16 @@
             cancelAnimationFrame(appState.animation.frameId);
         }
         appState.animation.startTime = null;
-        
+
         const totalDuration = Math.min(durationHours, MAX_ANIMATION_DURATION_HOURS);
-        
+
         const animateFilling = (currentTime) => {
             if (!appState.animation.startTime) appState.animation.startTime = currentTime;
             const elapsedMs = (currentTime - appState.animation.startTime) * appState.animation.speedMultiplier;
             let simulatedTimeHours = elapsedMs / MS_PER_HOUR;
 
             simulatedTimeHours = Math.min(simulatedTimeHours, totalDuration);
-            
+
             let currentTankVolume = appState.reservoir.currentVolume + appState.reservoir.netFlow * simulatedTimeHours;
             currentTankVolume = Math.max(0, Math.min(appState.reservoir.capacity, currentTankVolume));
 
@@ -527,11 +560,11 @@
             }
 
             const visualTotalBoatRequiredAbs = isShipLoadingActive ? appState.shipLoading.total : (currentBoatVolumeAbs > 0 ? currentBoatVolumeAbs : 1);
-            
+
             updateVisuals(currentTankVolume, currentBoatVolumeAbs, appState.reservoir.capacity, visualTotalBoatRequiredAbs, appState.shipLoading.stopQuantityAbs);
 
             const animationShouldContinue = simulatedTimeHours < totalDuration;
-            
+
             if (animationShouldContinue) {
                 appState.animation.frameId = requestAnimationFrame(animateFilling);
             } else {
@@ -539,10 +572,10 @@
                 updateVisuals(currentTankVolume, currentBoatVolumeAbs, appState.reservoir.capacity, visualTotalBoatRequiredAbs, appState.shipLoading.stopQuantityAbs);
             }
         };
-        
+
         appState.animation.frameId = requestAnimationFrame(animateFilling);
     }
-    
+
     /**
      * Stops the current animation and hides the flow indicators.
      */
@@ -577,7 +610,7 @@
         appState.dom.boatLiquid.setAttribute("y", BOAT_Y_OFFSET + MAX_BOAT_LIQUID_HEIGHT - boatLiquidHeight);
         appState.dom.boatVolume.textContent = `${currentBoatVolumeAbs.toFixed(0)} m³`;
         appState.dom.targetVolume.textContent = `Cible: ${totalBoatRequiredAbs.toFixed(0)} m³`;
-        
+
         // Update Stop Marker
         if (stopQuantityVisualAbs > 0 && stopQuantityVisualAbs < totalBoatRequiredAbs) {
             let stopFillRatio = stopQuantityVisualAbs / totalBoatRequiredAbs;
@@ -611,20 +644,20 @@
         document.getElementById("debitEntrant").value = "";
         document.getElementById("startDate").value = "";
         document.getElementById("startTime").value = "";
-        
+
         appState.dom.resultat.innerHTML = "";
         appState.dom.resultReservoir.innerHTML = "";
-        
+
         // Reset the entire appState object
         Object.keys(appState.shipLoading).forEach(key => appState.shipLoading[key] = null);
         Object.keys(appState.reservoir).forEach(key => appState.reservoir[key] = null);
-        
+
         stopAnimation();
-        
+
         appState.animation.speedMultiplier = 0.05;
         appState.dom.animationSpeedSlider.value = appState.animation.speedMultiplier;
         appState.dom.speedValueDisplay.textContent = `${appState.animation.speedMultiplier.toFixed(2)}x`;
-        
+
         updateVisuals(0, 0, 1, 1, 0);
     }
 </script>
